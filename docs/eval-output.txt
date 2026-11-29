@@ -1,0 +1,32 @@
+# Output of the eval scripts, run 2026-11-29 (Asia/Shanghai), locale-sniff 0.1.0, Babel 2.19.0
+
+$ python eval/babel_eval.py
+## numbers (CLDR locales x 4 column kinds)
+  price: columns=1141, right=1141
+  mixed: columns=1141, right=1141
+  whole: columns=1141, fair (no separators at all)=256, right=885
+  milli: columns=1141, fair (declined; Babel accepts both readings)=5, right=1136
+  all: locale skipped (decimal symbol not . or ,)=6
+## currency amounts
+  2-decimal currencies: columns=9128, not recognised=25, right=9103
+  whole-unit currency (JPY): columns=1141, declined (ambiguous)=866, declined (no-evidence)=273, not recognised=2
+## dates (CLDR short patterns)
+  any day: columns=1087, not recognised as dates=2, right=1085
+  days up to 12: columns=1087, fair (declined; Babel accepts both orders)=799, not recognised as dates=2, right=286
+  all: locale skipped (short pattern has literals or month names)=60
+## column length (random values, any day 1-28)
+  numbers,  1 rows: columns=1141, declined=378, right=763
+  numbers,  2 rows: columns=1141, declined=117, right=1024
+  numbers,  3 rows: columns=1141, declined=37, right=1104
+  numbers,  5 rows: columns=1141, declined=3, right=1138
+  numbers, 10 rows: columns=1141, right=1141
+  numbers, 24 rows: columns=1141, right=1141
+  dates,    1 rows: columns=1081, declined=357, not recognised=2, right=722
+  dates,    2 rows: columns=1081, declined=152, not recognised=2, right=927
+  dates,    3 rows: columns=1081, declined=54, not recognised=2, right=1025
+  dates,    5 rows: columns=1081, declined=8, not recognised=2, right=1071
+  dates,   10 rows: columns=1081, not recognised=2, right=1079
+  dates,   24 rows: columns=1081, not recognised=2, right=1079
+
+$ python eval/delimiter_eval.py
+locale-sniff: 4000/4000 right; csv.Sniffer (restricted to the same four delimiters): 3898/4000
