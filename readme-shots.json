@@ -1,6 +1,7 @@
 {
   "shots": [
     {"output": "docs/detect.svg", "command": ["locale-sniff", "detect", "examples/de-export.csv", "examples/ambiguous.csv"], "expect_exit": 0, "cols": 130},
+    {"output": "docs/months.svg", "command": ["locale-sniff", "detect", "examples/month-names.csv"], "expect_exit": 0, "cols": 120},
     {"output": "docs/normalize.svg", "command": ["sh", "-c", "locale-sniff normalize examples/de-export.csv -o out.csv 2>&1 && cat out.csv; rc=$?; rm -f out.csv; exit $rc"], "show": "locale-sniff normalize examples/de-export.csv -o out.csv && cat out.csv", "expect_exit": 0, "cols": 100},
     {"output": "docs/refuse.svg", "command": ["sh", "-c", "locale-sniff normalize examples/ambiguous.csv -o out.csv; rc=$?; rm -f out.csv; exit $rc"], "show": "locale-sniff normalize examples/ambiguous.csv -o out.csv", "expect_exit": 1, "cols": 100}
   ]

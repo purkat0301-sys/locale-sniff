@@ -23,7 +23,7 @@ jobs:
       - run: python -m pytest -q
       - name: examples are reproducible
         run: |
-          for n in de-export us-export; do
+          for n in de-export us-export month-names; do
             locale-sniff normalize examples/$n.csv -o /tmp/$n.csv 2>/dev/null
             diff /tmp/$n.csv examples/$n.normalized.csv
           done

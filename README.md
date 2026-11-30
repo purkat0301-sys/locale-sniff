@@ -39,6 +39,12 @@ locale-sniff normalize export.csv -o clean.csv --decimal , --date-order DMY   # 
 <img src="docs/normalize.svg" alt="normalize rewrites the German export with plain numbers and ISO dates" width="760">
 </div>
 
+Month names settle the month on their own (0.2.0):
+
+<div align="center">
+<img src="docs/months.svg" alt="detect on a file with month-name dates in two styles next to a numeric date column" width="760">
+</div>
+
 When a column cannot be resolved, `normalize` leaves it as it was, says why, still writes the file, and exits 1 (`--allow-skips` changes the exit code to 0):
 
 <div align="center">
@@ -49,6 +55,7 @@ When a column cannot be resolved, `normalize` leaves it as it was, says why, sti
 
 - **Numbers:** decimal point or comma; thousands separators `,` `.` space, no-break and narrow spaces, apostrophes; Indian grouping (`12,34,567.89`); negatives as `-5`, `5-`, `(5)`; currency signs and ISO codes (`€`, `US$`, `CHF`, `kr`); a `%` sign (dropped when normalising, so `12%` becomes `12`).
 - **Dates:** day-month-year, month-day-year and year-month-day with `/ . - ` or space separators (`29. 11. 2026.` too), with an optional time of day, 12 or 24 hour.
+- **Month names (new in 0.2.0):** `29 Nov 2026`, `29. November 2026`, `Nov 29, 2026`, `29-Nov-2026`, `29 de noviembre de 2026`, `29 ноября 2026 г.`, full or abbreviated, in Danish, Dutch, English, French, German, Italian, Kazakh, Norwegian, Polish, Portuguese, Russian, Spanish, Swedish, Turkish and Ukrainian. The name settles the month, so these cells never need a guess; they do not settle the numeric dates in the same column. An abbreviation that could mean two months (French `jui.`) is left alone.
 - **Files:** UTF-8 (with or without a BOM), UTF-16, and a fall-back to cp1252 that it tells you about; the delimiter (`,` `;` tab `|`) is sniffed unless you give one.
 - **Honesty about doubt:** a column is `certain` only if at least one value rules out the other reading; otherwise it is `AMBIGUOUS`. `mixed` means some values need a decimal comma and others a point. Evidence always beats an assumption you pass in (with a warning).
 - Ids like `R-1001` and values with units (`12 kg`) are text, not numbers, and are never touched.
@@ -62,13 +69,15 @@ When a column cannot be resolved, `normalize` leaves it as it was, says why, sti
 - **Dates** (every CLDR short pattern with a year, 1087 locales): 1085 right when the days vary; when every day is 12 or less it declined in 799 locales, and Babel agrees both orders fit in all of them.
 - The first run was not clean: 18 locales with unusual thousands separators and 8 date patterns were not recognised (never misread); they were fixed and the run repeated. A column of one value is decided about two times in three; ten values settle every locale tested.
 - **Delimiters:** 4000 of 4000 synthetic tables (my own labels, built to be hard; Python's `csv.Sniffer` gets 3898 of them).
-- 141 unit tests on Python 3.10 to 3.13. The Babel eval is not run in CI.
+- **Month names:** CLDR's own medium and long date patterns, 30 dates per locale. Held-out long patterns, first run: 260 of 270 locale columns right, 2 partly converted (Peruvian and Uruguayan `setiembre`, left as written and reported), 8 not recognised (Austrian `Jänner`, and English in Deseret and Shavian script and Kazakh in Arabic script), 0 wrong. `Jänner` and `setiembre` were added afterwards. In the 856 locale columns of other languages, 0 wrong.
+- 207 unit tests on Python 3.10 to 3.13. The Babel evals are not run in CI.
 
 ## Limits
 
 - The eval strings come from CLDR formatters, not from real exports. Typos, manual edits and half-converted files are covered only by unit tests.
 - Latin digits only; no Arabic-Indic or other digit systems.
-- Two-digit years and month names (`29 Nov 2026`) are not converted; a two-digit-year column is reported as unsupported.
+- Two-digit years (`29/11/26`, `29-Nov-26`) are not converted; such a column is reported as unsupported.
+- Month names only in the 15 languages listed above, in Latin or Cyrillic script. Weekday names (`Sunday, 29 November 2026`) are not read.
 - A percent sign is dropped, not divided by 100. Values with units (`12 kg`) are left as text.
 - A column of whole numbers has no decimal separator to find; it is reported as such.
 - It trusts what the cells say. If someone exported `1,5` for a US report, it will read a decimal comma.

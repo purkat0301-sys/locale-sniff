@@ -18,7 +18,7 @@ class Column:
     status: str = "n/a"  # certain | ambiguous | mixed | no-evidence | unsupported | n/a
     decimal: str = ""  # "." or "," for numbers
     groups: list[str] = field(default_factory=list)  # thousands separators seen
-    order: str = ""  # DMY | MDY | YMD for dates
+    order: str = ""  # DMY | MDY | YMD for dates, or NAMED when every date has a month name
     n_cells: int = 0
     n_filled: int = 0
     n_parsed: int = 0
@@ -107,6 +107,7 @@ def _date(col: Column, dts: list[tuple[str, D.ParsedDate | None]]) -> None:
     votes: dict[str, int] = {}
     two = 0
     times = 0
+    named = 0
     for c, p in dts:
         if p is None:
             _examples(col.exceptions, c)
@@ -116,6 +117,10 @@ def _date(col: Column, dts: list[tuple[str, D.ParsedDate | None]]) -> None:
         if p.two_digit_year:
             two += 1
             continue
+        if p.named:
+            named += 1  # a month name fits every field order: it neither settles nor blocks the numeric cells
+            _examples(col.decisive_examples, c)
+            continue
         cand &= set(p.orders)
         if p.decisive:
             o = next(iter(p.orders))
@@ -123,22 +128,31 @@ def _date(col: Column, dts: list[tuple[str, D.ParsedDate | None]]) -> None:
             _examples(col.decisive_examples, c)
         else:
             _examples(col.ambiguous_examples, c)
+    if named:
+        votes["NAMED"] = named
     col.votes = votes
     col.decisive = sum(votes.values())
+    numeric = col.n_parsed - two - named
+    if named:
+        col.notes.append(f"{named} value(s) have a month name, so their month is not in doubt")
     if times:
         col.notes.append(f"{times} value(s) have a time of day; it is kept (as THH:MM:SS) when normalising")
     if two:
         col.status = "unsupported"
         col.notes.append(f"{two} value(s) have a two-digit year; the century cannot be guessed, so this column is never converted")
+    elif numeric == 0:
+        col.status = "certain"
+        col.order = "NAMED"
     elif not cand:
         col.status = "mixed"
-        col.notes.append("the values disagree about the field order: " + ", ".join(f"{n} only fit {o}" for o, n in sorted(votes.items())))
+        col.notes.append("the values disagree about the field order: " + ", ".join(f"{n} only fit {o}" for o, n in sorted(votes.items()) if o != "NAMED"))
     elif len(cand) == 1:
         col.status = "certain"
         col.order = next(iter(cand))
     else:
         col.status = "ambiguous"
-        col.notes.append("no value has a day above 12, so day-first and month-first both fit every value")
+        col.notes.append("no value has a day above 12, so day-first and month-first both fit every value"
+                         + (" written with numbers" if named else ""))
 
 
 @dataclass
@@ -188,18 +202,18 @@ def convert(col: Column, cells: list[str], assume_decimal: str = "", assume_orde
             if order not in ("DMY", "MDY"):
                 conv.skipped_reason = f"assumed order {order} does not fit (the values are not year-first)"
                 return conv
-        elif col.status == "certain" and assume_order and assume_order != col.order:
+        elif col.status == "certain" and assume_order and assume_order != col.order and col.order != "NAMED":
             conv.overridden = f"assumed order {assume_order} ignored: the values show {col.order}"
         if col.status in ("mixed", "unsupported") or not order:
             conv.skipped_reason = {"mixed": "mixed field orders", "unsupported": "two-digit years", "ambiguous": "ambiguous (pass --date-order to choose)"}[col.status]
             return conv
-        conv.used = f"order {order}"
+        conv.used = "month names" if order == "NAMED" else f"order {order}"
         for i, c in enumerate(cells):
             s = c.strip()
             if s.lower() in N.NULLS:
                 continue
             p = D.parse(s)
-            d = p.orders.get(order) if p else None
+            d = (next(iter(p.orders.values()), None) if p.named else p.orders.get(order)) if p else None
             if d is None:
                 conv.failed.append(c)
                 continue
