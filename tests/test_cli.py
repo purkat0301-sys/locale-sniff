@@ -98,4 +98,13 @@ def test_formula_like_cells_are_not_touched(tmp_path):
 def test_version(capsys):
     with pytest.raises(SystemExit):
         main(["--version"])
-    assert "locale-sniff 0.1.0" in capsys.readouterr().out
+    assert "locale-sniff 0.2.0" in capsys.readouterr().out
+
+
+def test_month_names_example(tmp_path, capsys):
+    assert main(["detect", str(EX / "month-names.csv")]) == 0
+    out = capsys.readouterr().out
+    assert "month names" in out and "day/month/year" in out
+    o = tmp_path / "o.csv"
+    assert main(["normalize", str(EX / "month-names.csv"), "-o", str(o)]) == 0
+    assert o.read_text() == (EX / "month-names.normalized.csv").read_text()

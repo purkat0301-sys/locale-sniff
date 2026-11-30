@@ -6,7 +6,7 @@ from .columns import Column
 from .csvio import Table
 
 _DELIM = {",": "comma", ";": "semicolon", "\t": "tab", "|": "pipe"}
-_ORDER = {"DMY": "day/month/year", "MDY": "month/day/year", "YMD": "year-month-day"}
+_ORDER = {"DMY": "day/month/year", "MDY": "month/day/year", "YMD": "year-month-day", "NAMED": "month names"}
 
 
 def convention(c: Column) -> str:

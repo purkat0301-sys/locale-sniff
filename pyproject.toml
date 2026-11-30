@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "locale-sniff"
-version = "0.1.0"
+version = "0.2.0"
 description = "Find out whether a CSV column uses 1.234,56 or 1,234.56, and 31/12 or 12/31 dates, and say so honestly when it cannot tell. Detect, then normalise to plain numbers and ISO dates. Zero dependencies."
 readme = "README.md"
 license = { file = "LICENSE" }

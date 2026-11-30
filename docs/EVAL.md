@@ -80,12 +80,29 @@ A single row is enough about two times in three; ten rows settle every locale te
 locale-sniff: 4000/4000 right; Python csv.Sniffer (restricted to the same four delimiters): 3898/4000
 ```
 
+## 6. Month names (added 2026-11-30, version 0.2.0)
+
+`eval/months_eval.py --split dev|holdout`. Raw output: [months-eval-output.txt](months-eval-output.txt). For every Babel locale whose CLDR medium or long date pattern writes the month as a word, 30 random dates (days 1 to 28, years 1990 to 2035) are formatted with that pattern. The month names in the cells are CLDR's; the tables in `src/locale_sniff/months.py` were written for this repository, not copied from CLDR. Scored per column: **right** (every cell converted to the true ISO date), **partly** (some cells did not fit and were left as written and reported), **not recognised** (not read as a date column), **WRONG** (any cell converted to a different date).
+
+The split was fixed before the first run: medium patterns (`29 Nov 2026`) are the dev set, used while writing the tables; long patterns (`29 November 2026`) are the holdout, run once afterwards.
+
+```
+                          columns  right  partly  not recognised  WRONG
+dev, 15 languages             244    237       1               6      0
+holdout, 15 languages         270    260       2               8      0   <- first run
+holdout, other languages      856     16       8             832      0
+```
+
+- The 6 dev misses are English in the Deseret and Shavian scripts and Kazakh in Arabic script (out of scope). The 1 partly is Moroccan French, where CLDR abbreviates both June and July as `jui.`: those cells really cannot be read, and they are left as written.
+- The holdout found two real gaps: Austrian and South Tyrolean German `Jänner` (2 locales, not recognised) and `setiembre` in Peruvian and Uruguayan Spanish (2 locales, partly). Both words were added after the run, so the holdout figure above is the one before the fix. Re-run after it (no longer held out): 264 right, 6 not recognised (the scripts above), 0 wrong.
+- In languages without tables (Indonesian, Swahili, Slovenian, ...) a column is usually not recognised; when most of its abbreviations happen to match, the cells that do not match are left as written and reported. No cell was ever converted to a wrong date.
+
 ## What this does not show
 
 - **Synthetic cells.** The cells come from Babel's formatter, not from real exports. Real files add typos, mixed conventions, stray text and manual edits. The mixed-convention and "not a number" paths are covered by unit tests, not by this eval.
 - **Latin digits only.** Arabic-Indic and other digit systems are not read.
 - **A column can be wrong in one way this eval cannot see:** a human exporting numbers in a convention that differs from the locale pattern. The tool reports what the cells say.
-- **Dates with two-digit years and month names are not converted.** Short patterns that use them (60 locales) are outside the eval.
+- **Dates with two-digit years are not converted.** Month names are measured in section 6, for the 15 languages the tool knows; the short patterns that use them (60 locales) are still outside sections 3 and 4.
 - **Eval size.** 24 cells per column is more than many real columns have; section 4 shows what fewer rows do.
 - **"fair" is judged by Babel's strict parser**, which is itself a parser with its own limits; it is an independent judge, not a perfect one.
 - The ISO 4217 code list embedded in the tool comes from CLDR's list of currencies (current and historic) and is a factual list, not a measured one.
@@ -96,4 +113,6 @@ locale-sniff: 4000/4000 right; Python csv.Sniffer (restricted to the same four d
 python -m venv evalvenv && evalvenv/bin/pip install babel && evalvenv/bin/pip install -e .
 evalvenv/bin/python eval/babel_eval.py
 evalvenv/bin/python eval/delimiter_eval.py
+evalvenv/bin/python eval/months_eval.py --split dev
+evalvenv/bin/python eval/months_eval.py --split holdout
 ```

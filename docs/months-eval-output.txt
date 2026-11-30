@@ -1,0 +1,27 @@
+# eval/months_eval.py, 2026-11-30 (Asia/Shanghai)
+
+## dev
+split: dev (CLDR medium patterns with a month name); languages with month names here: da de en es fr it kk nb nl pl pt ru sv tr uk
+  supported locales: columns=244, right=237, partly (cells left as they were and reported)=1, not recognised=6, WRONG=0
+  other     locales: columns=766, right=45, partly (cells left as they were and reported)=22, not recognised=699, WRONG=0
+
+## holdout, first and only run before any change
+split: holdout (CLDR long patterns with a month name); languages with month names here: da de en es fr it kk nb nl pl pt ru sv tr uk
+  supported locales: columns=270, right=260, partly (cells left as they were and reported)=2, not recognised=8, WRONG=0
+  other     locales: columns=856, right=16, partly (cells left as they were and reported)=8, not recognised=832, WRONG=0
+  (problem lines for the supported languages:)
+    de_AT 'd. MMMM y': text/n/a ['20. Jänner 2019', '14. Dezember 2009']
+    de_IT 'd. MMMM y': text/n/a ['16. Juli 2032', '26. August 1996']
+    en_Dsrt 'y MMMM d': text/n/a ['2004 𐐤𐐬𐑂𐐯𐑋𐐺𐐲𐑉 10', '1994 𐐝𐐯𐐹𐐻𐐯𐑋𐐺𐐲𐑉 1']
+    en_Dsrt_US 'y MMMM d': text/n/a ['2022 𐐖𐐰𐑌𐐷𐐭𐐯𐑉𐐨 24', '2031 𐐖𐐭𐑌 1']
+    en_Shaw 'd MMMM y': text/n/a ['2 ·𐑡𐑨𐑙𐑘𐑭𐑢𐑺𐑰 1994', '4 ·𐑪𐑜𐑭𐑕𐑑 2001']
+    en_Shaw_GB 'd MMMM y': text/n/a ['13 ·𐑥𐑸𐑗 2015', '14 ·𐑡𐑫𐑤𐑲 2002']
+    partly es_PE "d 'de' MMMM 'de' y": ['14 de setiembre de 2025']
+    partly es_UY "d 'de' MMMM 'de' y": ['10 de setiembre de 2011', '11 de setiembre de 1993']
+    kk_Arab 'y، d-MMMM': text/n/a ['1993، 9-ءساۋىر', '2018، 26-ماۋسىم']
+    kk_Arab_CN 'y، d-MMMM': text/n/a ['1991، 10-قازان', '2015، 8-مامىر']
+
+## holdout after adding Jänner/Feber (de-AT) and setiembre (es-PE); no longer held out
+split: holdout (CLDR long patterns with a month name); languages with month names here: da de en es fr it kk nb nl pl pt ru sv tr uk
+  supported locales: columns=270, right=264, partly (cells left as they were and reported)=0, not recognised=6, WRONG=0
+  other     locales: columns=856, right=20, partly (cells left as they were and reported)=4, not recognised=832, WRONG=0
